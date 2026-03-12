@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interlinear Verse Demo</title>
+    <!-- Hebrew font support -->
+    <link href="https://fonts.googleapis.com/css2?family=SBL+BibLit&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #fafafa;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .header h1 {
+            color: #333;
+            margin: 0 0 10px 0;
+        }
+        .verse-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .verse-section {
+            flex: 1;
+            margin: 0 10px;
+        }
+        .verse-section h3 {
+            margin: 0 0 10px 0;
+            color: #495057;
+            font-size: 16px;
+        }
+        .verse-text {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #333;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        .interlinear-container {
+            margin-top: 30px;
+        }
+        .interlinear-title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 20px;
+        }
+        .interlinear-verse {
+            max-width: 900px;
+            margin: 0 auto 30px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .verse-ref {
+            font-weight: bold;
+            margin-bottom: 16px;
+            text-align: center;
+            font-size: 1.1em;
+            color: #495057;
+        }
+        .interlinear-line {
+            display: flex;
+            flex-direction: row-reverse; /* RTL: words from right to left */
+            gap: 12px;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .interlinear-line > span {
+            white-space: nowrap;
+            text-align: center;
+            min-width: 70px;
+            padding: 4px 2px;
+            font-size: 0.95em;
+        }
+        .original {
+            font-family: "SBL BibLit", "Ezra SIL", "Arial", sans-serif;
+            font-size: 1.6em;
+            direction: rtl;
+            line-height: 1.4;
+            color: #333;
+        }
+        .translit {
+            color: #555;
+            font-style: italic;
+        }
+        .strong {
+            font-family: monospace;
+            color: #0066cc;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        .gloss {
+            color: #222;
+            font-weight: 500;
+        }
+        .morph {
+            color: #666;
+            font-size: 0.85em;
+        }
+        .mapping-info {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #1976d2;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        @media (max-width: 768px) {
+            .interlinear-line > span {
+                min-width: 50px;
+                font-size: 0.85em;
+                padding: 3px 1px;
+            }
+            .original {
+                font-size: 1.3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Interlinear Verse Mapping Demo</h1>
+            <p>VerseMapper ID: 123</p>
+        </div>
+
+        <div class="verse-info">
+            <div class="verse-section">
+                <h3>Source Verse (Genesis 1:1)</h3>
+                <div class="verse-text">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ׃</div>
+            </div>
+            <div class="verse-section">
+                <h3>Target Verse (Genesis 1:1)</h3>
+                <div class="verse-text">In the beginning God created the heaven and the earth.</div>
+            </div>
+        </div>
+
+        <div class="interlinear-container">
+            <div class="interlinear-title">Interlinear Mapping</div>
+            
+            <div class="interlinear-verse" dir="rtl" lang="he">
+                <div class="verse-ref">Phrase 1: "בְּרֵאשִׁית בָּרָא אֱלֹהִים"</div>
+                
+                <!-- Original Hebrew text -->
+                <div class="interlinear-line original">
+                    <span>בְּרֵאשִׁית</span>
+                    <span>בָּרָא</span>
+                    <span>אֱלֹהִים</span>
+                </div>
+                
+                <!-- Transliteration -->
+                <div class="interlinear-line translit">
+                    <span>bərēšîṯ</span>
+                    <span>bārā</span>
+                    <span>ʾĕlōhîm</span>
+                </div>
+                
+                <!-- Strong's numbers -->
+                <div class="interlinear-line strong">
+                    <span>H7225</span>
+                    <span>H1254</span>
+                    <span>H430</span>
+                </div>
+                
+                <!-- Glosses/Translations -->
+                <div class="interlinear-line gloss">
+                    <span>in beginning</span>
+                    <span>created</span>
+                    <span>God</span>
+                </div>
+                
+                <!-- Morphology -->
+                <div class="interlinear-line morph">
+                    <span>f.sg.abs</span>
+                    <span>Qal.perf.3ms</span>
+                    <span>noun.m.pl.abs</span>
+                </div>
+                
+                <div class="mapping-info">
+                    <strong>Mapping:</strong> H7225: 0-9; H1254: 10-14; H430: 15-21
+                </div>
+            </div>
+
+            <div class="interlinear-verse" dir="rtl" lang="he">
+                <div class="verse-ref">Phrase 2: "אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ׃"</div>
+                
+                <!-- Original Hebrew text -->
+                <div class="interlinear-line original">
+                    <span>אֵת</span>
+                    <span>הַשָּׁמַיִם</span>
+                    <span>וְאֵת</span>
+                    <span>הָאָרֶץ׃</span>
+                </div>
+                
+                <!-- Transliteration -->
+                <div class="interlinear-line translit">
+                    <span>ʾêṯ</span>
+                    <span>haššāmayim</span>
+                    <span>wəʾêṯ</span>
+                    <span>hāʾāreṣ</span>
+                </div>
+                
+                <!-- Strong's numbers -->
+                <div class="interlinear-line strong">
+                    <span>H853</span>
+                    <span>H8064</span>
+                    <span>H853</span>
+                    <span>H776</span>
+                </div>
+                
+                <!-- Glosses/Translations -->
+                <div class="interlinear-line gloss">
+                    <span>acc marker</span>
+                    <span>the heavens</span>
+                    <span>and (acc)</span>
+                    <span>the earth</span>
+                </div>
+                
+                <!-- Morphology -->
+                <div class="interlinear-line morph">
+                    <span>particle</span>
+                    <span>noun.m.du.abs</span>
+                    <span>conj + part</span>
+                    <span>noun.f.sg.abs</span>
+                </div>
+                
+                <div class="mapping-info">
+                    <strong>Mapping:</strong> H853: 22-25; H8064: 26-35; H853: 36-40; H776: 41-47
+                </div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number">2</div>
+                <div class="stat-label">Total Phrases</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">7</div>
+                <div class="stat-label">Total Words</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">7</div>
+                <div class="stat-label">Mapped Words</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Mapping Coverage</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

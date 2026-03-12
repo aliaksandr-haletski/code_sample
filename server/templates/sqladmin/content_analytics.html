@@ -1,0 +1,1582 @@
+{% extends "sqladmin/layout.html" %}
+{% block page_body_container_class %}container-xl{% endblock %}
+{% block content %}
+<style>
+/* Active menu item highlighting */
+.nav-link.active {
+  background-color: rgba(13, 110, 253, 0.1) !important;
+  border-left: 3px solid #0d6efd !important;
+  color: #0d6efd !important;
+  font-weight: 600 !important;
+}
+
+/* Responsive styles for mobile devices */
+@media (max-width: 768px) {
+  .card-body {
+    padding: 0.75rem !important;
+  }
+  
+  .avatar {
+    width: 2rem !important;
+    height: 2rem !important;
+    font-size: 0.75rem !important;
+  }
+  
+  .avatar i {
+    font-size: 0.875rem !important;
+  }
+  
+  .font-weight-medium {
+    font-size: 0.9rem !important;
+  }
+  
+  .text-secondary {
+    font-size: 0.8rem !important;
+  }
+  
+  .btn-sm {
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.75rem !important;
+  }
+  
+  .table-responsive {
+    font-size: 0.85rem;
+  }
+  
+  .table th, .table td {
+    padding: 0.4rem 0.3rem !important;
+    white-space: nowrap;
+  }
+  
+  .table thead th {
+    padding: 0.4rem 0.3rem !important;
+    font-size: 0.7rem !important;
+  }
+  
+  .table th:nth-child(3),
+  .table th:nth-child(4),
+  .table th:nth-child(5),
+  .table th:nth-child(6),
+  .table td:nth-child(3),
+  .table td:nth-child(4),
+  .table td:nth-child(5),
+  .table td:nth-child(6) {
+    display: none;
+  }
+  
+  .table th:last-child,
+  .table td:last-child {
+    min-width: 80px;
+  }
+  
+  .badge {
+    font-size: 0.7rem;
+    padding: 0.25rem 0.4rem;
+  }
+  
+  .progress {
+    height: 20px !important;
+  }
+  
+  /* Make charts more compact on mobile */
+  .chart-container {
+    height: 200px !important;
+  }
+  
+  /* Stack chart columns on mobile */
+  .row .col-md-3,
+  .row .col-md-9 {
+    margin-bottom: 1rem;
+  }
+  
+  /* Mobile header optimizations */
+  .container.mt-4 {
+    margin-top: 1rem !important;
+  }
+  
+  h2 {
+    font-size: 1.5rem !important;
+  }
+  
+  .fs-5 {
+    font-size: 0.9rem !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .table th:nth-child(2),
+  .table td:nth-child(2) {
+    display: none;
+  }
+  
+  .table th:first-child,
+  .table td:first-child {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  /* Additional mobile optimizations */
+  .metric-card .card-body {
+    padding: 0.6rem !important;
+  }
+  
+  .metric-card .metric-icon {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 1rem !important;
+    margin-right: 0.6rem !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+  
+  .metric-card .metric-value {
+    font-size: 1.6rem !important;
+  }
+  
+  .metric-card .metric-label {
+    font-size: 0.75rem !important;
+  }
+}
+
+/* Tablet optimizations */
+@media (max-width: 992px) and (min-width: 769px) {
+  .card-body {
+    padding: 0.8rem !important;
+  }
+  
+  .avatar {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+  }
+  
+  .font-weight-medium {
+    font-size: 0.95rem !important;
+  }
+  
+  .text-secondary {
+    font-size: 0.85rem !important;
+  }
+}
+
+/* Very narrow desktop with sidebar (768px - 1000px) */
+@media (max-width: 1000px) and (min-width: 768px) {
+  .card-body {
+    padding: 0.5rem !important;
+  }
+  
+  .avatar {
+    width: 2rem !important;
+    height: 2rem !important;
+  }
+  
+  .font-weight-medium {
+    font-size: 0.9rem !important;
+  }
+  
+  .text-secondary {
+    font-size: 0.8rem !important;
+  }
+  
+  .btn-sm {
+    padding: 0.2rem 0.4rem !important;
+    font-size: 0.7rem !important;
+  }
+  
+  .badge {
+    font-size: 0.6rem !important;
+    padding: 0.2em 0.4em !important;
+  }
+  
+  /* Ultra-compact header */
+  h2 {
+    font-size: 1.2rem !important;
+  }
+  
+  .fs-5 {
+    font-size: 0.75rem !important;
+  }
+  
+  /* Hide most table columns */
+  .table th:nth-child(3),
+  .table th:nth-child(4),
+  .table th:nth-child(5),
+  .table th:nth-child(6),
+  .table td:nth-child(3),
+  .table td:nth-child(4),
+  .table td:nth-child(5),
+  .table td:nth-child(6) {
+    display: none;
+  }
+  
+  .table th, .table td {
+    padding: 0.3rem 0.4rem !important;
+    font-size: 0.7rem !important;
+  }
+  
+  .table thead th {
+    padding: 0.3rem 0.3rem !important;
+    font-size: 0.6rem !important;
+  }
+  
+  /* Ultra-compact progress bars */
+  .progress {
+    height: 16px !important;
+  }
+  
+  .progress-bar strong {
+    font-size: 0.7rem !important;
+  }
+  
+  /* Reduce overall spacing */
+  .row.mb-4 {
+    margin-bottom: 0.5rem !important;
+  }
+  
+  .row.mb-5 {
+    margin-bottom: 1rem !important;
+  }
+}
+
+/* Narrow desktop with sidebar (1000px - 1200px) */
+@media (max-width: 1200px) and (min-width: 1000px) {
+  .metric-card .card-body {
+    padding: 0.6rem !important;
+  }
+  
+  .metric-card .metric-icon {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 0.9rem !important;
+    margin-right: 0.6rem !important;
+  }
+  
+  .metric-card .metric-value {
+    font-size: 1.6rem !important;
+    margin-bottom: 0.2rem !important;
+  }
+  
+  .metric-card .metric-label {
+    font-size: 0.7rem !important;
+    margin-bottom: 0.3rem !important;
+  }
+  
+  .metric-card .text-muted {
+    font-size: 0.65rem !important;
+  }
+  
+  .badge {
+    font-size: 0.7rem !important;
+    padding: 0.3em 0.6em !important;
+  }
+  
+  /* Compact header for narrow screens */
+  h2 {
+    font-size: 1.4rem !important;
+  }
+  
+  .fs-5 {
+    font-size: 0.85rem !important;
+  }
+  
+  /* Reduce spacing between rows */
+  .row.mb-4 {
+    margin-bottom: 0.75rem !important;
+  }
+  
+  .row.mb-5 {
+    margin-bottom: 1.25rem !important;
+  }
+  
+  /* Make table more compact */
+  .table th, .table td {
+    padding: 0.4rem 0.5rem !important;
+    font-size: 0.8rem !important;
+  }
+  
+  .table thead th {
+    padding: 0.5rem 0.4rem !important;
+    font-size: 0.7rem !important;
+  }
+  
+  /* Compact progress bars for medium narrow screens */
+  .progress {
+    height: 20px !important;
+  }
+  
+  .progress-bar strong {
+    font-size: 0.8rem !important;
+  }
+  
+  /* Ultra-compact for very narrow screens */
+  .container.mt-4 {
+    margin-top: 0.5rem !important;
+  }
+  
+  .metric-card .card-body {
+    padding: 0.5rem !important;
+  }
+  
+  .metric-card .metric-icon {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 1rem !important;
+    margin-right: 0.6rem !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+  
+  .metric-card .metric-value {
+    font-size: 1.4rem !important;
+    margin-bottom: 0.15rem !important;
+  }
+  
+  .metric-card .metric-label {
+    font-size: 0.65rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+  
+  .metric-card .text-muted {
+    font-size: 0.6rem !important;
+  }
+  
+  .badge {
+    font-size: 0.65rem !important;
+    padding: 0.25em 0.5em !important;
+  }
+  
+  /* Hide some table columns on narrow screens */
+  .table th:nth-child(3),
+  .table th:nth-child(4),
+  .table th:nth-child(5),
+  .table td:nth-child(3),
+  .table td:nth-child(4),
+  .table td:nth-child(5) {
+    display: none;
+  }
+}
+
+/* Hide complex columns on very small screens */
+@media (max-width: 480px) {
+  .table th:nth-child(7),
+  .table td:nth-child(7) {
+    display: none;
+  }
+  
+  .table th:last-child,
+  .table td:last-child {
+    min-width: 60px;
+  }
+  
+  /* Make metric cards stack vertically on very small screens */
+  .col-md-3 {
+    margin-bottom: 0.5rem !important;
+  }
+  
+  .metric-card .card-body {
+    padding: 0.5rem !important;
+  }
+  
+  .metric-card .metric-icon {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 0.9rem !important;
+    margin-right: 0.5rem !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+  }
+  
+  .metric-card .metric-value {
+    font-size: 1.4rem !important;
+    margin-bottom: 0.2rem !important;
+  }
+  
+  .metric-card .metric-label {
+    font-size: 0.7rem !important;
+    margin-bottom: 0.3rem !important;
+  }
+  
+  .metric-card .text-muted {
+    font-size: 0.65rem !important;
+  }
+  
+  /* Make charts even more compact on very small screens */
+  .chart-container {
+    height: 180px !important;
+  }
+  
+  /* Hide chart titles on very small screens */
+  .chart-container h6 {
+    font-size: 0.8rem !important;
+  }
+  
+  /* Reduce card spacing */
+  .row.mb-4 {
+    margin-bottom: 1rem !important;
+  }
+  
+  /* Make badges smaller */
+  .badge {
+    font-size: 0.65rem !important;
+    padding: 0.3em 0.6em !important;
+  }
+  
+  /* Ultra-compact header for very small screens */
+  h2 {
+    font-size: 1.2rem !important;
+  }
+  
+  .fs-5 {
+    font-size: 0.8rem !important;
+  }
+  
+  /* Reduce overall spacing */
+  .row.mb-5 {
+    margin-bottom: 1.5rem !important;
+  }
+  
+  .row.mb-4 {
+    margin-bottom: 0.75rem !important;
+  }
+}
+
+.nav-link.active .nav-link-icon {
+  color: #0d6efd !important;
+}
+
+.nav-link.active .nav-link-title {
+  color: #0d6efd !important;
+}
+/* Classic Tabler-style cards */
+.card {
+  border: 1px solid rgba(0,0,0,0.125);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  background: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.card-sm {
+  border-radius: 6px;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transform: translateY(-1px);
+}
+
+/* Tabler avatar styles */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  user-select: none;
+  background-color: #6c757d;
+  color: #fff;
+}
+
+.avatar i {
+  font-size: 1rem;
+}
+
+/* Tabler color classes */
+.bg-primary { background-color: #206bc4 !important; }
+.bg-green { background-color: #2fb344 !important; }
+.bg-blue { background-color: #4299e1 !important; }
+.bg-yellow { background-color: #fab005 !important; }
+.bg-purple { background-color: #ae3ec9 !important; }
+.bg-teal { background-color: #20c997 !important; }
+.bg-secondary { background-color: #6c757d !important; }
+
+.btn-green { background-color: #2fb344; border-color: #2fb344; color: white; }
+.btn-blue { background-color: #4299e1; border-color: #4299e1; color: white; }
+.btn-yellow { background-color: #fab005; border-color: #fab005; color: white; }
+.btn-purple { background-color: #ae3ec9; border-color: #ae3ec9; color: white; }
+.btn-teal { background-color: #20c997; border-color: #20c997; color: white; }
+
+.badge.bg-green { background-color: #2fb344 !important; }
+.badge.bg-blue { background-color: #4299e1 !important; }
+
+
+
+/* Link styles for widget titles */
+.font-weight-medium a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.font-weight-medium a:hover {
+  color: #206bc4;
+  text-decoration: none;
+}
+
+.dashboard-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--card-accent), var(--card-accent-light));
+  border-radius: 16px 16px 0 0;
+}
+
+/* Modern hover effects */
+.dashboard-card.metric-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.dashboard-card.metric-card:hover {
+  transform: translateY(-12px) scale(1.03);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.12), 0 8px 16px rgba(0,0,0,0.08);
+  border: 1px solid rgba(13, 110, 253, 0.15);
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.dashboard-card.metric-card:active {
+  transform: translateY(-4px) scale(1.01);
+}
+/* Modern metric icons */
+.metric-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 1.25rem;
+  font-size: 1.6rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.1);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.metric-icon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+  border-radius: 14px;
+}
+
+.metric-card:hover .metric-icon {
+  transform: scale(1.15) rotate(8deg);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25), 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* Ensure icon readability on all screen sizes */
+.metric-icon i {
+  display: block;
+  text-align: center;
+  line-height: 1;
+  font-style: normal;
+  font-weight: 900;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Prevent icon distortion */
+.metric-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Additional icon clarity improvements */
+@media (max-width: 1200px) {
+  .metric-icon {
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15), 0 1px 2px rgba(0,0,0,0.1) !important;
+  }
+  
+  .metric-icon i {
+    font-size: inherit !important;
+    line-height: 1 !important;
+  }
+}
+
+/* Ensure minimum icon size for readability */
+@media (max-width: 768px) {
+  .metric-icon {
+    min-width: 36px !important;
+    min-height: 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .metric-icon {
+    min-width: 32px !important;
+    min-height: 32px !important;
+    width: 32px !important;
+    height: 32px !important;
+  }
+}
+/* Modern metric values */
+.metric-value {
+  font-size: 2.8rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, var(--card-accent), var(--card-accent-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.metric-card:hover .metric-value {
+  transform: scale(1.05);
+}
+/* Modern metric labels */
+.metric-label {
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #374151;
+  margin-bottom: 0.75rem;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.metric-card:hover .metric-label {
+  color: var(--card-accent);
+  transform: translateX(2px);
+}
+.metric-subtitle {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  margin-top: 0.25rem;
+}
+
+/* Chart container improvements */
+canvas {
+  border-radius: 8px;
+}
+
+/* Animation for cards */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-card {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.dashboard-card:nth-child(1) { animation-delay: 0.1s; }
+.dashboard-card:nth-child(2) { animation-delay: 0.2s; }
+.dashboard-card:nth-child(3) { animation-delay: 0.3s; }
+.dashboard-card:nth-child(4) { animation-delay: 0.4s; }
+
+/* Book mapping table styles */
+.table th[title] {
+  cursor: help;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Table header hover effect removed for cleaner appearance */
+
+.table {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.table thead th {
+  background: #f8f9fa;
+  border: none;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.65rem;
+  padding: 0.75rem 0.5rem;
+}
+
+/* Table row transitions removed for cleaner appearance */
+
+/* Hover effect removed for cleaner table appearance */
+
+.progress {
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  border-radius: 12px;
+  height: 28px;
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+  overflow: hidden;
+}
+
+.progress-bar {
+  border-radius: 12px;
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+  border-radius: 12px;
+}
+
+.progress-bar strong {
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+/* Modern badges */
+.badge {
+  font-size: 0.75rem;
+  padding: 0.5em 1em;
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.metric-card:hover .badge {
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Modern button styles */
+.btn {
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  border: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Button hover effects removed for cleaner appearance */
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Modern Tabler-style improvements */
+.metric-subtitle {
+  font-size: 0.8rem;
+  opacity: 0.9;
+  margin-top: 0.25rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.metric-card:hover .metric-subtitle {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+/* Enhanced card body styling */
+.metric-card .card-body {
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-card .card-body::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+  border-radius: 50%;
+  transform: translate(30px, -30px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.metric-card:hover .card-body::after {
+  transform: translate(20px, -20px) scale(1.2);
+  opacity: 0.8;
+}
+
+/* Additional modern effects */
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--card-accent), var(--card-accent-light));
+  border-radius: 20px 20px 0 0;
+  opacity: 0.8;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.metric-card:hover::before {
+  height: 6px;
+  opacity: 1;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* Enhanced card body styling */
+.metric-card .card-body {
+  position: relative;
+  overflow: hidden;
+  padding: 2rem !important;
+}
+
+.metric-card .card-body::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  opacity: 0;
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.metric-card:hover .card-body::before {
+  opacity: 1;
+  transform: scale(1.1);
+}
+</style>
+
+<div class="container mt-2">
+  <!-- Header Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="mb-2 fw-bold">Content Analytics</h2>
+          <p class="text-muted mb-0 fs-5">Books, chapters, verses, and content statistics</p>
+        </div>
+        <div class="text-end">
+          <div class="d-flex align-items-center">
+            <i class="fa-solid fa-clock me-2 text-muted"></i>
+            <small class="text-muted">Last updated: <span id="lastUpdated" class="fw-semibold"></span></small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Metrics Row -->
+  <div class="row row-cards mb-4">
+    <div class="col-md-6 col-xl-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-primary text-white avatar">
+                <i class="fa-solid fa-language"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">
+                <a href="{{ request.url_for('admin:list', identity='translation') }}" class="text-reset text-decoration-none">
+                  {{ translations_count }} Translations
+                </a>
+              </div>
+              <div class="text-secondary">Available languages</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-green text-white avatar">
+                <i class="fa-solid fa-book"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">
+                <a href="{{ request.url_for('admin:list', identity='book') }}" class="text-reset text-decoration-none">
+                  {{ books_count }} Books
+                </a>
+              </div>
+              <div class="text-secondary">Mappers: {{ book_mappers_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-blue text-white avatar">
+                <i class="fa-solid fa-list-ol"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">
+                <a href="{{ request.url_for('admin:list', identity='chapter') }}" class="text-reset text-decoration-none">
+                  {{ chapters_count }} Chapters
+                </a>
+              </div>
+              <div class="text-secondary">Total chapters</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-yellow text-white avatar">
+                <i class="fa-solid fa-paragraph"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">
+                <a href="{{ request.url_for('admin:list', identity='verse') }}" class="text-reset text-decoration-none">
+                  {{ verses_count }} Verses
+                </a>
+              </div>
+              <div class="text-secondary">Mappers: {{ verse_mappers_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity Metrics Row -->
+  <div class="row row-cards mb-4">
+    <div class="col-md-6 col-xl-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-purple text-white avatar">
+                <i class="fa-solid fa-question-circle"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">
+                <a href="{{ request.url_for('admin:list', identity='question') }}" class="text-reset text-decoration-none">
+                  {{ questions_count }} Questions
+                </a>
+              </div>
+              <div class="text-secondary">Total questions</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-teal text-white avatar">
+                <i class="fa-solid fa-comment"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">
+                <a href="{{ request.url_for('admin:list', identity='message') }}" class="text-reset text-decoration-none">
+                  {{ messages_count }} Messages
+                </a>
+              </div>
+              <div class="text-secondary">Total messages</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-red text-white avatar">
+                <i class="fa-solid fa-heart-pulse"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">Content Health</div>
+              <div class="text-success">Good</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-blue text-white avatar">
+                <i class="fa-solid fa-chart-line"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">Content Growth</div>
+              <div class="text-success">Active</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row - Translation Distribution (3) + Content Creation Trends (9) -->
+  <div class="row mb-4">
+    <!-- Translation Distribution Chart (3 columns) -->
+    <div class="col-sm-12 col-md-4 col-xl-3 mb-2">
+      <div class="card dashboard-card shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="metric-icon me-3" style="background: linear-gradient(135deg, #0dcaf0, #9eeaf9); color: white; width: 40px; height: 40px; font-size: 1.2rem;">
+              <i class="fa-solid fa-globe"></i>
+            </div>
+            <div>
+              <h6 class="card-title mb-1">Translation Distribution</h6>
+              <p class="text-muted mb-0 small">Content by language</p>
+            </div>
+          </div>
+          <canvas id="translationChart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Content Creation Trends Chart (9 columns) -->
+    <div class="col-sm-12 col-md-8 col-xl-9 mb-2">
+      <div class="card dashboard-card shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="metric-icon me-3" style="background: linear-gradient(135deg, #198754, #a3d9a4); color: white; width: 50px; height: 50px; font-size: 1.5rem;">
+              <i class="fa-solid fa-chart-bar"></i>
+            </div>
+            <div>
+              <h5 class="card-title mb-1">Content Creation Trends</h5>
+              <p class="text-muted mb-0">Last 30 days content creation activity</p>
+            </div>
+          </div>
+          <canvas id="contentChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Book Mapping Statistics -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <!-- Alert for verse mappings generation -->
+      <div id="generateMappingsAlert" class="alert d-none mb-3" role="alert">
+        <div class="d-flex align-items-center">
+          <div class="flex-grow-1">
+            <strong id="generateMappingsTitle"></strong>
+            <span id="generateMappingsMessage"></span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Confirmation Modal -->
+      <div class="modal modal-blur fade" id="generateMappingsModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">
+                <i class="fa-solid fa-cogs me-2"></i>Generate Verse Mappings
+              </h5>
+              <button type="button" class="btn-close" id="modalCloseBtn" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>Generate verse mappings for all chapters?</p>
+              <div class="row">
+                <div class="col-6">
+                  <strong>From:</strong><br>
+                  <span id="modalFromBook" class="text-primary"></span>
+                </div>
+                <div class="col-6">
+                  <strong>To:</strong><br>
+                  <span id="modalToBook" class="text-primary"></span>
+                </div>
+              </div>
+              <div class="alert alert-info mt-3 mb-0">
+                <i class="fa-solid fa-info-circle me-2"></i>
+                This will start a background task to create VerseMapper records for all chapters.
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+              <button type="button" class="btn btn-primary" id="confirmGenerateBtn">
+                <i class="fa-solid fa-play me-1"></i>Start Generation
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card dashboard-card shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <div class="d-flex align-items-center">
+              <div class="metric-icon me-3" style="background: linear-gradient(135deg, #6f42c1, #b19cd9); color: white; width: 50px; height: 50px; font-size: 1.5rem;">
+                <i class="fa-solid fa-link"></i>
+              </div>
+              <div>
+                <h5 class="card-title mb-1">Book Mapping Statistics</h5>
+                <p class="text-muted mb-0 d-none d-md-block">Verse mapping progress between book pairs</p>
+                <p class="text-muted mb-0 d-block d-md-none">Mapping progress between books</p>
+              </div>
+            </div>
+            <div class="text-end d-none d-lg-block">
+              <small class="text-muted">
+                <strong>Mapping Progress:</strong> verses with filled json_mapping / total verses
+              </small>
+            </div>
+          </div>
+          
+          {% if book_mapping_data %}
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead>
+                <tr>
+                  <th>From Book</th>
+                  <th>To Book</th>
+                  <th>Mapped Verses</th>
+                  <th>Total Verses</th>
+                  <th>VerseMappers</th>
+                  <th>Mapping Progress</th>
+                  <th class="w-1"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for mapping in book_mapping_data %}
+                <tr>
+                  <td>
+                    <div class="font-weight-medium">{{ mapping.from_book_name }}</div>
+                  </td>
+                  <td>
+                    <div class="font-weight-medium">{{ mapping.to_book_name }}</div>
+                  </td>
+                  <td>
+                    <div class="text-secondary">{{ mapping.mapped_verses }}</div>
+                    <div class="text-muted small">/ {{ mapping.total_verses }}</div>
+                  </td>
+                  <td>
+                    <div class="text-secondary">{{ mapping.total_verses }}</div>
+                  </td>
+                  <td>
+                    <div class="text-secondary">{{ mapping.filled_verse_mappers }}</div>
+                    <div class="text-muted small">/ {{ mapping.total_verse_mappers }}</div>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                        <div class="progress-bar 
+                        {% if mapping.mapping_percentage >= 80 %}bg-success
+                        {% elif mapping.mapping_percentage >= 50 %}bg-warning
+                        {% else %}bg-danger{% endif %}" 
+                        role="progressbar" 
+                        style="width: {{ mapping.mapping_percentage }}%"
+                        aria-valuenow="{{ mapping.mapping_percentage }}" 
+                        aria-valuemin="0" 
+                        aria-valuemax="100">
+                      </div>
+                    </div>
+                    <div class="text-secondary small">{{ mapping.mapping_percentage }}%</div>
+                  </td>
+                  <td>
+                    <button 
+                      class="btn btn-sm btn-primary generate-mappings-btn" 
+                      data-book-mapper-id="{{ mapping.book_mapper_id }}"
+                      data-from-book="{{ mapping.from_book_name }}"
+                      data-to-book="{{ mapping.to_book_name }}"
+                      title="Generate verse mappings for all chapters">
+                      Generate
+                    </button>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-4">
+            <i class="fa-solid fa-info-circle text-muted" style="font-size: 2rem;"></i>
+            <p class="text-muted mt-2">No book mappings found</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Update last updated time
+function updateLastUpdated() {
+  const now = new Date();
+  const timeString = now.toLocaleString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  document.getElementById('lastUpdated').textContent = timeString;
+}
+
+// Initialize time
+updateLastUpdated();
+
+// Highlight active menu item
+function highlightActiveMenuItem() {
+  const currentPath = window.location.pathname;
+  
+  // Remove active class from all nav links
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page
+  document.querySelectorAll('.nav-link').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && currentPath.includes(href.replace('/admin', ''))) {
+      link.classList.add('active');
+    }
+  });
+  
+  // Special handling for dashboard subpages
+  if (currentPath.includes('/dashboard/content-analytics')) {
+    const contentAnalyticsLink = document.querySelector('a[href*="content-analytics"]');
+    if (contentAnalyticsLink) {
+      contentAnalyticsLink.classList.add('active');
+    }
+  }
+}
+
+// Initialize active menu highlighting
+highlightActiveMenuItem();
+</script>
+<script>
+// Content Creation Trends Chart
+const contentCtx = document.getElementById('contentChart').getContext('2d');
+const contentChart = new Chart(contentCtx, {
+    type: 'line',
+    data: {
+        labels: {{ content_labels|default([])|tojson|safe }},
+        datasets: [
+            {
+                label: 'Books Created',
+                data: {{ books_created|default([])|tojson|safe }},
+                backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3
+            },
+            {
+                label: 'Chapters Created',
+                data: {{ chapters_created|default([])|tojson|safe }},
+                backgroundColor: 'rgba(25, 135, 84, 0.2)',
+                borderColor: 'rgba(25, 135, 84, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3
+            },
+            {
+                label: 'Verses Created',
+                data: {{ verses_created|default([])|tojson|safe }},
+                backgroundColor: 'rgba(255, 193, 7, 0.2)',
+                borderColor: 'rgba(255, 193, 7, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3
+            },
+            {
+                label: 'Questions Created',
+                data: {{ questions_created|default([])|tojson|safe }},
+                backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                borderColor: 'rgba(220, 53, 69, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3
+            },
+            {
+                label: 'Messages Created',
+                data: {{ messages_created|default([])|tojson|safe }},
+                backgroundColor: 'rgba(111, 66, 193, 0.2)',
+                borderColor: 'rgba(111, 66, 193, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        interaction: {
+            mode: 'index',
+            intersect: false,
+        },
+        scales: {
+            y: {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                beginAtZero: true,
+                ticks: { stepSize: 1 }
+            }
+        },
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top'
+            },
+            tooltip: {
+                mode: 'index',
+                intersect: false
+            }
+        }
+    }
+});
+
+// Translation Distribution Chart
+const translationCtx = document.getElementById('translationChart').getContext('2d');
+const translationChart = new Chart(translationCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ translation_languages|default([])|tojson|safe }},
+        datasets: [
+            {
+                data: {{ translation_counts|default([])|tojson|safe }},
+                backgroundColor: [
+                    'rgba(13, 110, 253, 0.8)',
+                    'rgba(25, 135, 84, 0.8)',
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(220, 53, 69, 0.8)',
+                    'rgba(111, 66, 193, 0.8)',
+                    'rgba(13, 202, 240, 0.8)',
+                    'rgba(253, 126, 20, 0.8)',
+                    'rgba(32, 201, 151, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(13, 110, 253, 1)',
+                    'rgba(25, 135, 84, 1)',
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(220, 53, 69, 1)',
+                    'rgba(111, 66, 193, 1)',
+                    'rgba(13, 202, 240, 1)',
+                    'rgba(253, 126, 20, 1)',
+                    'rgba(32, 201, 151, 1)'
+                ],
+                borderWidth: 2
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'right'
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const percentage = ((context.parsed / total) * 100).toFixed(1);
+                        return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Show alert message
+function showGenerateMappingsAlert(type, title, message) {
+    const alertDiv = document.getElementById('generateMappingsAlert');
+    const titleSpan = document.getElementById('generateMappingsTitle');
+    const messageSpan = document.getElementById('generateMappingsMessage');
+    
+    // Remove all alert classes
+    alertDiv.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-info', 'alert-warning');
+    
+    // Add appropriate alert class
+    alertDiv.classList.add(`alert-${type}`);
+    
+    // Set content
+    titleSpan.textContent = title;
+    messageSpan.textContent = message;
+    
+    // Scroll to alert
+    alertDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Store current button data for modal
+let currentGenerateBtn = null;
+
+// Function to close modal
+function closeModal() {
+    const modalElement = document.getElementById('generateMappingsModal');
+    modalElement.classList.remove('show');
+    modalElement.style.display = 'none';
+    document.body.classList.remove('modal-open');
+    
+    // Remove backdrop if exists
+    const backdrop = document.querySelector('.modal-backdrop');
+    if (backdrop) {
+        backdrop.remove();
+    }
+}
+
+// Handle generate verse mappings button click
+document.querySelectorAll('.generate-mappings-btn').forEach(button => {
+    button.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        // Store button reference
+        currentGenerateBtn = this;
+        
+        // Fill modal with data
+        document.getElementById('modalFromBook').textContent = this.dataset.fromBook;
+        document.getElementById('modalToBook').textContent = this.dataset.toBook;
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('generateMappingsModal'));
+        modal.show();
+    });
+});
+
+// Handle modal confirmation
+document.getElementById('confirmGenerateBtn').addEventListener('click', async function() {
+    if (!currentGenerateBtn) return;
+    
+    const bookMapperId = currentGenerateBtn.dataset.bookMapperId;
+    const fromBook = currentGenerateBtn.dataset.fromBook;
+    const toBook = currentGenerateBtn.dataset.toBook;
+    const btn = currentGenerateBtn;
+    
+    // Close modal
+    closeModal();
+    
+    // Disable button and show loading state
+    btn.disabled = true;
+    const originalHtml = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+    
+    // Show info alert
+    showGenerateMappingsAlert('info', 'Processing...', `Starting verse mappings generation for ${fromBook} → ${toBook}`);
+    
+    try {
+        const response = await fetch('/admin/dashboard/content-analytics/generate-verse-mappings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                book_mapper_id: bookMapperId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Show success alert
+            showGenerateMappingsAlert('success', 'Success!', `${data.message} (Task ID: ${data.task_id}). Page will reload in 3 seconds...`);
+            
+            // Reset button
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Started';
+            btn.classList.remove('btn-primary');
+            btn.classList.add('btn-success');
+            
+            // Reload page after 3 seconds
+            setTimeout(() => window.location.reload(), 3000);
+        } else {
+            // Show error alert
+            showGenerateMappingsAlert('danger', 'Error!', data.message);
+            
+            // Reset button
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+        }
+    } catch (error) {
+        // Show error alert
+        showGenerateMappingsAlert('danger', 'Error!', `Failed to start task: ${error.message}`);
+        
+        // Reset button
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+    }
+});
+
+// Handle modal close button (X)
+document.getElementById('modalCloseBtn').addEventListener('click', function() {
+    closeModal();
+});
+
+// Handle modal cancel button
+document.getElementById('modalCancelBtn').addEventListener('click', function() {
+    closeModal();
+});
+</script>
+{% endblock %}
+
+
+
+

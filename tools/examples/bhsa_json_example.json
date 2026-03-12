@@ -1,0 +1,101 @@
+{
+  "chapter": 1,
+  "verse": 1,
+  "text": "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃",
+  "length": 66,
+  "phrases": [
+    {
+      "phrase_number": 1,
+      "text": "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים",
+      "start_position": 0,
+      "end_position": 31,
+      "words": [
+        {
+          "word_number": 1,
+          "text": "בְּרֵאשִׁ֖ית",
+          "lex": "R>CJT/",
+          "gloss": "beginning",
+          "pos": "subs",
+          "morphology": {
+            "gender": "f",
+            "number": "sg",
+            "state": "a"
+          },
+          "phonetic": "bərēšîṯ"
+        },
+        {
+          "word_number": 2,
+          "text": "בָּרָ֣א",
+          "lex": "BR>[",
+          "gloss": "create",
+          "pos": "verb",
+          "morphology": {
+            "gender": "m",
+            "number": "sg",
+            "person": "p3",
+            "verbal_stem": "qal",
+            "verbal_tense": "perf"
+          }
+        },
+        {
+          "word_number": 3,
+          "text": "אֱלֹהִ֑ים",
+          "lex": ">LHJM/",
+          "gloss": "god(s)",
+          "pos": "subs",
+          "morphology": {
+            "gender": "m",
+            "number": "pl",
+            "state": "a"
+          }
+        }
+      ]
+    },
+    {
+      "phrase_number": 2,
+      "text": "אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃",
+      "start_position": 31,
+      "end_position": 66,
+      "words": [
+        {
+          "word_number": 1,
+          "text": "אֵ֥ת",
+          "lex": ">T",
+          "gloss": "<object marker>",
+          "pos": "prep"
+        },
+        {
+          "word_number": 2,
+          "text": "הַשָּׁמַ֖יִם",
+          "lex": "CMJM/",
+          "gloss": "heavens",
+          "pos": "subs",
+          "morphology": {
+            "gender": "m",
+            "number": "pl",
+            "state": "a"
+          }
+        },
+        {
+          "word_number": 3,
+          "text": "וְאֵ֥ת",
+          "lex": ">T",
+          "gloss": "<object marker>",
+          "pos": "prep"
+        },
+        {
+          "word_number": 4,
+          "text": "הָאָֽרֶץ׃",
+          "lex": ">RY/",
+          "gloss": "earth",
+          "pos": "subs",
+          "morphology": {
+            "gender": "unknown",
+            "number": "sg",
+            "state": "a"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Hello {{ student_first_name }} {{ student_last_name }},
+
+Good news! {{ mentor_first_name }} {{ mentor_last_name }} has accepted your request and is now your mentor.
+You can start working together right away.
+
+Log in to your account to see your mentor's profile and begin your journey.
+
+Best regards,
+{{ project_name }} Team

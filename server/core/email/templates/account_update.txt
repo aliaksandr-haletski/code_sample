@@ -1,0 +1,8 @@
+Dear {{ first_name }} {{ last_name }},
+
+To save changes please submit this unique code to the Study: {{ change_data_opt_code }}
+
+Please use this code to confirm your account changes.
+
+Best regards,
+{{ project_name }} Team

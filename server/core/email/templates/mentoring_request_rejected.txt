@@ -1,0 +1,17 @@
+Hello {{ first_name }},
+
+Thank you for your interest in becoming a mentor on Study platform. After reviewing your application, we are unable to approve your mentor status at this time.
+
+This decision does not affect your ability to use the platform as a user or disciple, and we encourage you to remain engaged in the community. If you'd like to update your profile and reapply in the future, you're more than welcome.
+
+{% if admin_notes %}
+Feedback from our team:
+{{ admin_notes }}
+{% endif %}
+
+You can visit your dashboard at: {{ platform_link }}
+
+If you have any questions, feel free to contact our support team.
+
+Warm regards,
+{{ project_name }} Team

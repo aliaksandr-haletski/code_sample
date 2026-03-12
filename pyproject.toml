@@ -1,0 +1,55 @@
+[tool.poetry]
+name = "study-platform"
+version = "0.1.1"
+description = "Study Platform"
+packages = [{include = "server"}]
+
+[tool.poetry.dependencies]
+python = ">=3.12,<3.13"
+fastapi = "^0.115.14"
+sqlalchemy = "^2.0.38"
+asyncpg = "^0.30.0"
+alembic = "^1.16.5"
+psycopg2-binary = "^2.9.10"
+black = "^25.9.0"
+isort = "^6.0.1"
+bandit = "^1.8.6"
+python-dotenv = "^1.1.1"
+flake8 = "^7.3.0"
+uvicorn = "^0.34.3"
+awscli = "^1.41.11"
+httpx = "^0.28.1"
+faker = "^36.2.3"
+passlib = "^1.7.4"
+pyjwt = "^2.10.1"
+stripe = "^11.6.0"
+loguru = "^0.7.3"
+fastapi-mail = "^1.5.0"
+firebase-admin = "^6.9.0"
+pushjack = "^1.6.0"
+aioredis = "^2.0.1"
+sqladmin = "^0.21.0"
+motor = "^3.7.1"
+itsdangerous = "^2.2.0"
+celery = "^5.5.3"
+authlib = "^1.6.4"
+redis = "^5.3.1"
+pytest = "^8.4.2"
+pytest-asyncio = "^0.25.3"
+moto = "^5.1.13"
+aioboto3 = "^15.1.0"
+openai = "^1.109.0"
+asgiref = "^3.9.2"
+jinja2 = "^3.1.6"
+sentry-sdk = {extras = ["fastapi"], version = "^2.38.0"}
+fastapi-pagination = "^0.14.1"
+pillow = "^11.3.0"
+celery-redbeat = "^2.3.3"
+
+
+[tool.poetry.group.dev.dependencies]
+python-dotenv = "^1.1.1"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

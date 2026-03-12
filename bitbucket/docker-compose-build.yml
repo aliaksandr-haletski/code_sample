@@ -1,0 +1,17 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: bitbucket/Dockerfile-backend
+      args:
+        BUILD_DATE: ${BUILD_DATE}
+        VCS_REF: ${VCS_REF}
+        VERSION: ${VERSION}
+        REPO_URL: ${REPO_URL}
+        REPO_NAME: ${REPO_NAME}
+      cache_from:
+        - ${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}
+        - ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest
+      tags:
+        - ${DOCKER_REGISTRY}/${IMAGE_NAME}:${LATEST_TAG:-$IMAGE_TAG}
+    image: ${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}

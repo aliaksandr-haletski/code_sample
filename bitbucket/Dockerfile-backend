@@ -1,0 +1,94 @@
+# --- Stage 1: Builder ---
+# In this stage, we still use root to install system packages,
+# but then switch to a non-privileged user to build the project.
+FROM python:3.12.11-alpine3.22 AS builder
+
+# Install system dependencies required for the build, still as root
+RUN apk add --no-cache curl build-base g++ grpc-dev
+
+# Create a non-privileged user and group
+# Use system IDs (< 1000) and the -S flag to create a system user
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+# Create the working directory and grant our user ownership of it
+WORKDIR /app
+RUN chown appuser:appgroup /app
+
+# Switch to the non-privileged user
+USER appuser
+
+# Set environment variables for Python
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# --- Install Poetry as the non-root user ---
+# Install Poetry to the user's home directory (~/.local)
+ENV POETRY_VERSION=2.1.3
+ENV POETRY_HOME="/home/appuser/.local"
+ENV PATH="$POETRY_HOME/bin:$PATH"
+RUN curl -sSL https://install.python-poetry.org | python3 -
+
+# Configure Poetry to create the virtual environment inside the project folder
+RUN poetry config virtualenvs.in-project true
+
+# Copy the dependency files and install them
+COPY pyproject.toml poetry.lock ./
+RUN poetry install --no-interaction --no-ansi --no-root
+
+# Copy the rest of the application code
+COPY /server ./server
+COPY /tests ./tests
+COPY /tools ./tools
+COPY /fixes ./fixes
+
+# Final install project dependencies with root
+RUN poetry install --no-interaction --no-ansi
+
+# --- Stage 2: Final Image ---
+# In this stage, we create a clean image and immediately configure it to run without root.
+FROM python:3.12.11-alpine3.22
+
+ARG BUILD_DATE
+ARG VCS_REF
+ARG VERSION
+ARG REPO_URL
+
+LABEL org.opencontainers.image.created=$BUILD_DATE \
+      org.opencontainers.image.url=$REPO_URL \
+      org.opencontainers.image.source=$REPO_URL \
+      org.opencontainers.image.version=$VERSION \
+      org.opencontainers.image.revision=$VCS_REF \
+      org.opencontainers.image.vendor="Study Platform" \
+      org.opencontainers.image.description="Study Platform API image."
+
+# Create the same group and user as in the builder stage
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+# Create the working directory
+WORKDIR /app
+
+# Copy files from the builder stage with the --chown flag to set the correct owner immediately.
+# This avoids the need for a separate chown command.
+COPY --from=builder --chown=appuser:appgroup /app/pyproject.toml /app/pyproject.toml
+COPY --from=builder --chown=appuser:appgroup /app/.venv ./.venv
+COPY --from=builder --chown=appuser:appgroup /app/server ./server
+COPY --from=builder --chown=appuser:appgroup /app/tests ./tests
+COPY --from=builder --chown=appuser:appgroup /app/tools ./tools
+COPY --from=builder --chown=appuser:appgroup /app/fixes ./tools
+COPY bitbucket/BSP-Intermediate-CA.crt /usr/local/share/ca-certificates/BSP-Intermediate-CA.crt
+COPY bitbucket/BSP-Root-CA.crt /usr/local/share/ca-certificates/BSP-Root-CA.crt
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1
+ENV PATH="/app/.venv/bin:$PATH"
+
+RUN update-ca-certificates
+
+# Switch to our non-privileged user
+USER appuser
+
+# Expose the port (ports above 1024 do not require root)
+EXPOSE 8000
+
+# Command to run the application
+CMD ["uvicorn", "server.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]

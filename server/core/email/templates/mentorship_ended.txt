@@ -1,0 +1,23 @@
+Mentorship Ended
+
+Hello {{ student_name }},
+
+We wanted to inform you that your mentorship relationship with {{ mentor_name }} has been ended.
+
+This means that your mentor has completed their role in guiding you through your spiritual journey. We encourage you to:
+
+- Reflect on what you've learned during your mentorship
+- Continue your spiritual growth independently
+- Consider applying for a new mentor if you feel you need further guidance
+
+If you have any questions or would like to apply for a new mentor, please don't hesitate to reach out to our support team.
+
+Thank you for being part of our community!
+
+Blessings,
+The Study Team
+
+---
+This is an automated message. Please do not reply to this email.
+
+

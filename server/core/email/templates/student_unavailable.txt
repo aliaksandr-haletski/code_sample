@@ -1,0 +1,9 @@
+Hello {{ first_name }},
+
+Your student {{ student_first_name }} {{ student_last_name }} is no longer available (account deleted / mentorship ended).
+You can continue mentoring other students, or accept new requests.
+
+Check your dashboard to see open student requests.
+
+Best regards,
+{{ project_name }} Team

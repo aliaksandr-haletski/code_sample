@@ -1,0 +1,9 @@
+Hello {{ first_name }},
+
+Congratulations! Your request to become a mentor has been approved by our team.
+You now have access to mentor features and can start guiding students.
+
+Log in to your account to see available student requests and begin mentoring.
+
+Best regards,
+{{ project_name }} Team

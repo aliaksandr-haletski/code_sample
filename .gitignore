@@ -1,0 +1,66 @@
+### macOS ###
+.DS_Store
+
+### Windows ###
+Thumbs.db
+
+### Python ###
+# venvs
+venv/
+.env/
+.test_env/
+.venv/
+env/
+env.bak/
+venv.bak/
+
+# Cache
+__pycache__/
+*.py[cod]
+.python-version
+
+# test results
+.coverage
+htmlcov/
+.pytest_cache/
+test.db
+
+# packages
+*.egg-info/
+dist/
+build/
+wheelhouse/
+
+### Environment ###
+.env
+.env.*
+!.env.example  # Исключение для шаблона
+.env.local
+secrets.env
+.venv
+.venv.*
+
+### VSCode ###
+.vscode/
+.vscode/*
+
+### Cursor ###
+.cursor/
+
+### PyCharm ###
+.idea/
+*.iml
+*.ipr
+*.iws
+.idea_modules/
+
+### FastAPI ###
+# SQLite
+*.db
+*.db-journal
+
+# logs
+*.log
+logs/
+
+celerybeat-schedule

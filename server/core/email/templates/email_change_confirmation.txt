@@ -1,0 +1,11 @@
+Dear {{ first_name }} {{ last_name }},
+
+To submit a change to your email, please click the link below:
+
+{{ submit_url }}
+
+
+If you did not initiate this request, you can ignore this email. Your email will not be changed.
+
+Best regards,
+{{ project_name }} Team

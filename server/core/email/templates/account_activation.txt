@@ -1,0 +1,10 @@
+Dear {{ first_name }} {{ last_name }},
+
+To sign up please submit this unique code to the Study: {{ otp_code }}
+
+You can also visit this link to submit your code: {{ submit_url }}
+
+If you did not initiate this request, you can ignore this email. Your password will not be changed.
+
+Best regards,
+{{ project_name }} Team

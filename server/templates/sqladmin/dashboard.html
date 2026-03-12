@@ -1,0 +1,802 @@
+{% extends "sqladmin/layout.html" %}
+{% block page_body_container_class %}container-xl{% endblock %}
+{% block content %}
+<style>
+.dashboard-card {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+.dashboard-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--card-accent), var(--card-accent-light));
+}
+/* Hover effect only for small metric cards */
+.dashboard-card.metric-card {
+  transition: all 0.3s ease;
+}
+.dashboard-card.metric-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+}
+.metric-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  margin-right: 1rem;
+}
+.metric-value {
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+.metric-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+}
+.metric-subtitle {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  margin-top: 0.25rem;
+}
+.trend-up { color: #198754; }
+.trend-down { color: #dc3545; }
+.trend-neutral { color: #6c757d; }
+
+/* Additional custom styles */
+.text-purple { color: #6f42c1 !important; }
+.text-teal { color: #20c997 !important; }
+
+.bg-success-subtle { background-color: rgba(25, 135, 84, 0.1) !important; }
+.bg-warning-subtle { background-color: rgba(255, 193, 7, 0.1) !important; }
+.bg-info-subtle { background-color: rgba(13, 202, 240, 0.1) !important; }
+.bg-primary-subtle { background-color: rgba(13, 110, 253, 0.1) !important; }
+.bg-secondary-subtle { background-color: rgba(108, 117, 125, 0.1) !important; }
+
+/* Animation for cards */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-card {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.dashboard-card:nth-child(1) { animation-delay: 0.1s; }
+.dashboard-card:nth-child(2) { animation-delay: 0.2s; }
+.dashboard-card:nth-child(3) { animation-delay: 0.3s; }
+.dashboard-card:nth-child(4) { animation-delay: 0.4s; }
+
+/* Chart container improvements */
+canvas {
+  border-radius: 8px;
+}
+
+/* Button improvements */
+.btn-outline-primary {
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+}
+</style>
+
+<div class="container mt-4">
+  <!-- Header Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="mb-1">Dashboard Overview</h2>
+          <p class="text-muted mb-0">Real-time insights into your platform</p>
+        </div>
+        <div class="text-end">
+          <small class="text-muted">Last updated: <span id="lastUpdated"></span></small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #0d6efd; --card-accent-light: #6ea8fe;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #0d6efd, #6ea8fe); color: white;">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label"><a href="{{ request.url_for('admin:list', identity='user') }}" class="text-decoration-none text-dark">Total Users</a></div>
+            <div class="metric-value text-primary">{{ users_count }}</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-success-subtle text-success">Verified: {{ users_verified_count }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #dc3545; --card-accent-light: #f5c2c7;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #dc3545, #f5c2c7); color: white;">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label"><a href="{{ request.url_for('admin:list', identity='mentor-request') }}" class="text-decoration-none text-dark">Mentor Requests</a></div>
+            <div class="metric-value text-danger">{{ mentor_requests_count }}</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-warning-subtle text-warning">Pending: {{ pending_requests_count }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #198754; --card-accent-light: #a3d9a4;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #198754, #a3d9a4); color: white;">
+            <i class="fa-solid fa-chalkboard-teacher"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label"><a href="{{ request.url_for('admin:list', identity='mentoring-request') }}" class="text-decoration-none text-dark">Active Mentors</a></div>
+            <div class="metric-value text-success">{{ unique_mentors_count }}</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-info-subtle text-info">With students</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #fd7e14; --card-accent-light: #fecba1;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #fd7e14, #fecba1); color: white;">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label"><a href="{{ request.url_for('admin:list', identity='mentor-request') }}" class="text-decoration-none text-dark">Active Students</a></div>
+            <div class="metric-value text-warning">{{ unique_students_count }}</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-primary-subtle text-primary">With mentors</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Content Metrics Row -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #0dcaf0; --card-accent-light: #9eeaf9;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #0dcaf0, #9eeaf9); color: white;">
+            <i class="fa-solid fa-language"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label"><a href="{{ request.url_for('admin:list', identity='translation') }}" class="text-decoration-none text-dark">Translations</a></div>
+            <div class="metric-value text-info">{{ translations_count }}</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-light text-dark">Available languages</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #198754; --card-accent-light: #a3d9a4;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #198754, #a3d9a4); color: white;">
+            <i class="fa-solid fa-book"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label"><a href="{{ request.url_for('admin:list', identity='book') }}" class="text-decoration-none text-dark">Books</a></div>
+            <div class="metric-value text-success">{{ books_count }}</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-secondary-subtle text-secondary">Mappers: {{ book_mappers_count }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #0dcaf0; --card-accent-light: #9eeaf9;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #0dcaf0, #9eeaf9); color: white;">
+            <i class="fa-solid fa-list-ol"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label"><a href="{{ request.url_for('admin:list', identity='chapter') }}" class="text-decoration-none text-dark">Chapters</a></div>
+            <div class="metric-value text-info">{{ chapters_count }}</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-light text-dark">Total chapters</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #fd7e14; --card-accent-light: #fecba1;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #fd7e14, #fecba1); color: white;">
+            <i class="fa-solid fa-paragraph"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label"><a href="{{ request.url_for('admin:list', identity='verse') }}" class="text-decoration-none text-dark">Verses</a></div>
+            <div class="metric-value text-warning">{{ verses_count }}</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-secondary-subtle text-secondary">Mappers: {{ verse_mappers_count }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Activity Metrics Row -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #6f42c1; --card-accent-light: #c5a3e1;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #6f42c1, #c5a3e1); color: white;">
+            <i class="fa-solid fa-question-circle"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label"><a href="{{ request.url_for('admin:list', identity='question') }}" class="text-decoration-none text-dark">Questions</a></div>
+            <div class="metric-value text-purple">{{ questions_count }}</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-light text-dark">Total questions</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #20c997; --card-accent-light: #a3e6d3;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #20c997, #a3e6d3); color: white;">
+            <i class="fa-solid fa-comment"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label"><a href="{{ request.url_for('admin:list', identity='message') }}" class="text-decoration-none text-dark">Messages</a></div>
+            <div class="metric-value text-teal">{{ messages_count }}</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-light text-dark">Total messages</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #6c757d; --card-accent-light: #adb5bd;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #6c757d, #adb5bd); color: white;">
+            <i class="fa-solid fa-tasks"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label"><a href="{{ request.url_for('admin:list', identity='background-task') }}" class="text-decoration-none text-dark">Background Tasks</a></div>
+            <div class="metric-value text-secondary">Active</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-light text-dark">System tasks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card dashboard-card metric-card shadow-sm h-100" style="--card-accent: #0d6efd; --card-accent-light: #6ea8fe;">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="metric-icon" style="background: linear-gradient(135deg, #0d6efd, #6ea8fe); color: white;">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="metric-label">System Health</div>
+            <div class="metric-value text-primary">Good</div>
+            <div class="metric-subtitle">
+              <span class="badge bg-success-subtle text-success">All systems operational</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex align-items-center mb-3">
+        <h4 class="mb-0 me-3"><i class="fa-solid fa-chart-bar me-2 text-primary"></i>Analytics & Reports</h4>
+        <div class="flex-grow-1">
+          <hr class="my-0">
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- User Registration Chart -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card dashboard-card shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="metric-icon me-3" style="background: linear-gradient(135deg, #0d6efd, #6ea8fe); color: white; width: 50px; height: 50px; font-size: 1.5rem;">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div>
+              <h5 class="card-title mb-1">User Registrations</h5>
+              <p class="text-muted mb-0">Last 45 days activity</p>
+            </div>
+          </div>
+          <canvas id="regChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session Statistics Chart -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card dashboard-card shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex align-items-center">
+              <div class="metric-icon me-3" style="background: linear-gradient(135deg, #198754, #a3d9a4); color: white; width: 50px; height: 50px; font-size: 1.5rem;">
+                <i class="fa-solid fa-chart-line"></i>
+              </div>
+              <div>
+                <h5 class="card-title mb-1">Session Statistics</h5>
+                <p class="text-muted mb-0">Last 45 days performance</p>
+              </div>
+            </div>
+            <button id="recalcSessionStatsBtn" class="btn btn-outline-primary btn-sm">
+              <i class="fa-solid fa-refresh me-1"></i>
+              Recalculate Stats
+            </button>
+          </div>
+          <div id="recalcStatus" class="alert alert-info d-none" role="alert">
+            <i class="fa-solid fa-spinner fa-spin me-2"></i>
+            <span id="recalcMessage">Recalculating session statistics...</span>
+          </div>
+          <canvas id="sessionChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- User Activity Chart -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card dashboard-card shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="metric-icon me-3" style="background: linear-gradient(135deg, #fd7e14, #fecba1); color: white; width: 50px; height: 50px; font-size: 1.5rem;">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <div>
+              <h5 class="card-title mb-1">User Activity</h5>
+              <p class="text-muted mb-0">Daily active users (Last 45 days)</p>
+            </div>
+          </div>
+          <canvas id="activityChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- User Retention Chart -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card dashboard-card shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex align-items-center">
+              <div class="metric-icon me-3" style="background: linear-gradient(135deg, #6f42c1, #c5a3e1); color: white; width: 50px; height: 50px; font-size: 1.5rem;">
+                <i class="fa-solid fa-chart-pie"></i>
+              </div>
+              <div>
+                <h5 class="card-title mb-1">User Retention</h5>
+                <p class="text-muted mb-0">Retention rates (Last 45 days)</p>
+              </div>
+            </div>
+            <button id="recalcRetentionStatsBtn" class="btn btn-outline-primary btn-sm">
+              <i class="fa-solid fa-sync-alt me-1"></i>Recalculate Last 30 Days
+            </button>
+          </div>
+          <div id="recalcRetentionStatus" class="alert alert-info d-none" role="alert">
+            <i class="fa-solid fa-spinner fa-spin me-2"></i>
+            <span id="recalcRetentionMessage">Recalculating retention statistics...</span>
+          </div>
+          <canvas id="retentionChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Update last updated time
+function updateLastUpdated() {
+  const now = new Date();
+  const timeString = now.toLocaleString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  document.getElementById('lastUpdated').textContent = timeString;
+}
+
+// Initialize time
+updateLastUpdated();
+</script>
+<script>
+const ctx = document.getElementById('regChart').getContext('2d');
+const regChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ reg_labels|default([])|tojson|safe }},
+        datasets: [
+            {
+                label: 'Registrations',
+                data: {{ reg_counts|default([])|tojson|safe }},
+                backgroundColor: 'rgba(13, 110, 253, 0.5)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 1
+            },
+            {
+                label: 'Activated',
+                data: {{ act_counts|default([])|tojson|safe }},
+                type: 'line',
+                backgroundColor: 'rgba(25, 135, 84, 0.2)',
+                borderColor: 'rgba(25, 135, 84, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3
+            }
+        ]
+    },
+    options: {
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1 }
+            }
+        }
+    }
+});
+
+// Session Statistics Chart
+const sessionCtx = document.getElementById('sessionChart').getContext('2d');
+const sessionChart = new Chart(sessionCtx, {
+    type: 'line',
+    data: {
+        labels: {{ session_labels|default([])|tojson|safe }},
+        datasets: [
+            {
+                label: 'Total Sessions',
+                data: {{ session_totals|default([])|tojson|safe }},
+                backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3,
+                yAxisID: 'y'
+            },
+            {
+                label: 'Completed Sessions',
+                data: {{ session_completed|default([])|tojson|safe }},
+                backgroundColor: 'rgba(25, 135, 84, 0.2)',
+                borderColor: 'rgba(25, 135, 84, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3,
+                yAxisID: 'y'
+            },
+            {
+                label: 'Unique Users',
+                data: {{ session_users|default([])|tojson|safe }},
+                backgroundColor: 'rgba(255, 193, 7, 0.2)',
+                borderColor: 'rgba(255, 193, 7, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3,
+                yAxisID: 'y'
+            },
+            {
+                label: 'Avg Duration (min)',
+                data: {{ session_avg_duration|default([])|tojson|safe }},
+                backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                borderColor: 'rgba(220, 53, 69, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3,
+                yAxisID: 'y1'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        interaction: {
+            mode: 'index',
+            intersect: false,
+        },
+        scales: {
+            y: {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                beginAtZero: true,
+                ticks: { stepSize: 1 }
+            },
+            y1: {
+                type: 'linear',
+                display: true,
+                position: 'right',
+                beginAtZero: true,
+                grid: {
+                    drawOnChartArea: false,
+                },
+                ticks: { stepSize: 1 }
+            }
+        },
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top'
+            },
+            tooltip: {
+                mode: 'index',
+                intersect: false
+            }
+        }
+    }
+});
+
+// Session Stats Recalculation
+document.getElementById('recalcSessionStatsBtn').addEventListener('click', async function() {
+    const btn = this;
+    const statusDiv = document.getElementById('recalcStatus');
+    const messageSpan = document.getElementById('recalcMessage');
+    
+    // Disable button and show loading state
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>Recalculating...';
+    statusDiv.classList.remove('d-none', 'alert-success', 'alert-danger');
+    statusDiv.classList.add('alert-info');
+            messageSpan.textContent = 'Starting recalculation for last 30 days...';
+    
+    try {
+        const response = await fetch('/api/recalculate-session-stats', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            statusDiv.classList.remove('alert-info');
+            statusDiv.classList.add('alert-success');
+            messageSpan.textContent = 'Recalculation started successfully for last 30 days! The page will refresh in 8 seconds to show updated data.';
+            
+            // Refresh page after 8 seconds (more time for 30 days calculation)
+            setTimeout(() => {
+                window.location.reload();
+            }, 8000);
+        } else {
+            throw new Error(result.message || 'Unknown error occurred');
+        }
+    } catch (error) {
+        statusDiv.classList.remove('alert-info');
+        statusDiv.classList.add('alert-danger');
+        messageSpan.textContent = `Error: ${error.message}`;
+    } finally {
+        // Re-enable button
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-refresh me-1"></i>Recalculate Stats';
+    }
+});
+
+// User Retention Chart
+const retentionCtx = document.getElementById('retentionChart').getContext('2d');
+const retentionChart = new Chart(retentionCtx, {
+    type: 'line',
+    data: {
+        labels: {{ retention_labels|default([])|tojson|safe }},
+        datasets: [
+            {
+                label: 'Day 1 Retention (%)',
+                data: {{ retention_day1|default([])|tojson|safe }},
+                backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3
+            },
+            {
+                label: 'Day 7 Retention (%)',
+                data: {{ retention_day7|default([])|tojson|safe }},
+                backgroundColor: 'rgba(25, 135, 84, 0.2)',
+                borderColor: 'rgba(25, 135, 84, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3
+            },
+            {
+                label: 'Day 30 Retention (%)',
+                data: {{ retention_day30|default([])|tojson|safe }},
+                backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                borderColor: 'rgba(220, 53, 69, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        interaction: {
+            mode: 'index',
+            intersect: false,
+        },
+        scales: {
+            y: {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                beginAtZero: true,
+                max: 100,
+                ticks: { 
+                    stepSize: 10,
+                    callback: function(value) {
+                        return value + '%';
+                    }
+                }
+            }
+        },
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top'
+            },
+            tooltip: {
+                mode: 'index',
+                intersect: false,
+                callbacks: {
+                    label: function(context) {
+                        return context.dataset.label + ': ' + context.parsed.y.toFixed(1) + '%';
+                    }
+                }
+            }
+        }
+    }
+});
+
+// User Activity Chart
+const activityCtx = document.getElementById('activityChart').getContext('2d');
+const activityChart = new Chart(activityCtx, {
+    type: 'line',
+    data: {
+        labels: {{ activity_labels|default([])|tojson|safe }},
+        datasets: [
+            {
+                label: 'Daily Active Users',
+                data: {{ activity_users|default([])|tojson|safe }},
+                backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: false,
+                tension: 0.3
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        interaction: {
+            mode: 'index',
+            intersect: false,
+        },
+        scales: {
+            y: {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                beginAtZero: true,
+                ticks: { stepSize: 1 }
+            }
+        },
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top'
+            },
+            tooltip: {
+                mode: 'index',
+                intersect: false
+            }
+        }
+    }
+});
+
+// Retention Stats Recalculation
+document.getElementById('recalcRetentionStatsBtn').addEventListener('click', async function() {
+    const btn = this;
+    const statusDiv = document.getElementById('recalcRetentionStatus');
+    const messageSpan = document.getElementById('recalcRetentionMessage');
+    
+    // Disable button and show loading state
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>Recalculating...';
+    statusDiv.classList.remove('d-none');
+    statusDiv.classList.add('alert-info');
+    messageSpan.textContent = 'Recalculating retention statistics for last 30 days...';
+    
+    try {
+        const response = await fetch('/api/recalculate-retention-stats', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            statusDiv.classList.remove('alert-info');
+            statusDiv.classList.add('alert-success');
+            messageSpan.textContent = 'Retention recalculation started successfully for last 30 days! The page will refresh in 10 seconds to show updated data.';
+            
+            // Refresh page after 10 seconds (more time for retention calculation)
+            setTimeout(() => {
+                window.location.reload();
+            }, 10000);
+        } else {
+            throw new Error(result.message || 'Unknown error occurred');
+        }
+    } catch (error) {
+        statusDiv.classList.remove('alert-info');
+        statusDiv.classList.add('alert-danger');
+        messageSpan.textContent = `Error: ${error.message}`;
+    } finally {
+        // Re-enable button
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-sync-alt me-1"></i>Recalculate Last 30 Days';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,119 @@
+services:
+  backend:
+    image: ${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}
+    restart: always
+    networks:
+      - backend
+      - common_network
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - ${ENV_FILE}
+    depends_on:
+      init-db:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_started
+      redis:
+        condition: service_started
+      localstack:
+        condition: service_started
+
+  init-db:
+    image: ${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}
+    command:
+      - alembic
+      - --config
+      - server/alembic.ini
+      - upgrade
+      - head
+    env_file:
+      - ${ENV_FILE}
+    networks:
+      - backend
+    depends_on:
+      postgres:
+        condition: service_started
+
+  postgres:
+    image: postgres:latest
+    restart: always
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend
+    ports:
+      - "127.0.0.1:5432:5432"
+    env_file:
+      - ${ENV_FILE}
+
+  redis:
+    image: redis:latest
+    command: redis-server
+    networks:
+      - backend
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  localstack:
+    image: localstack/localstack
+    env_file:
+      - ${ENV_FILE}
+    environment:
+      - PERSISTENCE=1
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "../scripts/entrypoint_localstack.sh:/etc/localstack/init/ready.d/entrypoint_localstack.sh"
+      - "localstack:/var/lib/localstack"
+    networks:
+      - backend
+      - common_network
+    ports:
+      - "127.0.0.1:4566:4566"
+
+  celery:
+    image: ${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}
+    command: [ "celery", "-A", "server.core.celery.celery_app.celery", "worker", "--loglevel=info", "--concurrency=20" ]
+    restart: always
+    env_file:
+      - ${ENV_FILE}
+    networks:
+      - backend
+    depends_on:
+      - backend
+      - redis
+
+  celery-beat:
+    image: ${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}
+    command: [ "celery", "-A", "server.core.celery.celery_app.celery", "beat", "-S", "redbeat.RedBeatScheduler", "--loglevel=info" ]
+    restart: always
+    env_file:
+      - ${ENV_FILE}
+    networks:
+      - backend
+    depends_on:
+      - backend
+      - redis
+
+  mongo:
+    image: mongo:latest
+    restart: always
+    volumes:
+      - mongodata:/data/db
+    networks:
+      - backend
+    ports:
+      - "127.0.0.1:27017:27017"
+    env_file:
+      - ${ENV_FILE}
+
+volumes:
+  pgdata:
+  mongodata:
+  localstack:
+
+networks:
+  backend:
+  common_network:
+    external: true
+    name: common_network

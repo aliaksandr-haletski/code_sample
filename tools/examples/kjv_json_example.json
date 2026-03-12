@@ -1,0 +1,61 @@
+{
+  "chapter": 1,
+  "verse": 1,
+  "text": "In the beginning God created the heaven and the earth.",
+  "length": 55,
+  "phrases": [
+    {
+      "phrase_number": 1,
+      "text": "In the beginning God created the heaven and the earth.",
+      "start_position": 0,
+      "end_position": 55,
+      "words": [
+        {
+          "word_number": 1,
+          "text": "In"
+        },
+        {
+          "word_number": 2,
+          "text": "the"
+        },
+        {
+          "word_number": 3,
+          "text": "beginning",
+          "strong_id": "H7225"
+        },
+        {
+          "word_number": 4,
+          "text": "God",
+          "strong_id": "H430"
+        },
+        {
+          "word_number": 5,
+          "text": "created",
+          "strong_id": "H1254"
+        },
+        {
+          "word_number": 6,
+          "text": "the"
+        },
+        {
+          "word_number": 7,
+          "text": "heaven",
+          "strong_id": "H8064"
+        },
+        {
+          "word_number": 8,
+          "text": "and"
+        },
+        {
+          "word_number": 9,
+          "text": "the"
+        },
+        {
+          "word_number": 10,
+          "text": "earth.",
+          "strong_id": "H776"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+image:
+  name: harbor.study-platform.inno.ws:8443/bsp/python-custom:3.12.11-alpine3.22
+  username: $DOCKER_REGISTRY_USERNAME
+  password: $DOCKER_REGISTRY_PASSWORD
+
+definitions:
+  services:
+    custom-dind:
+      image:
+        name: harbor.study-platform.inno.ws:8443/bsp/docker-custom:dind
+        username: $DOCKER_REGISTRY_USERNAME
+        password: $DOCKER_REGISTRY_PASSWORD
+      type: docker
+      variables:
+        DOCKER_OPTS: "--tls=false --registry-mirror=https://mirror.study-platform.inno.ws"
+  steps:
+    - step: &Validate
+        runs-on:
+          - self.hosted
+          - linux
+        name: Build and Push Docker Image with Compose
+        services:
+          - custom-dind
+        script:
+          - export IMAGE_NAME="backend"
+          - export IMAGE_TAG=${BITBUCKET_TAG:-${BITBUCKET_COMMIT::7}}
+          - export BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          - export VCS_REF=${BITBUCKET_COMMIT}
+          - export VERSION=${IMAGE_TAG}
+          - export REPO_URL=${BITBUCKET_GIT_HTTP_ORIGIN}
+          - export REPO_NAME=${BITBUCKET_REPO_SLUG}
+          - docker login --username $DOCKER_REGISTRY_USERNAME --password $DOCKER_REGISTRY_PASSWORD $DOCKER_REGISTRY
+          - export DOCKER_BUILDKIT=0
+          - docker compose -f bitbucket/docker-compose-build.yml config
+
+    - step: &Build_and_push
+        name: Build and Push Docker Image with Compose
+        services:
+          - custom-dind
+        caches:
+          - docker
+        runs-on:
+          - self.hosted
+          - linux
+        script:
+          - export IMAGE_NAME="backend"
+          - export IMAGE_TAG=${BITBUCKET_TAG:-${BITBUCKET_COMMIT::7}}
+          - export BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          - export VCS_REF=${BITBUCKET_COMMIT}
+          - export VERSION=${IMAGE_TAG}
+          - export REPO_URL=${BITBUCKET_GIT_HTTP_ORIGIN}
+          - export REPO_NAME=${BITBUCKET_REPO_SLUG}
+          - URL=$(echo $DOCKER_REGISTRY | cut -d':' -f1)
+          - cat /etc/resolv.conf
+          - echo ping $URL -c 4
+          - ping $URL -c 4
+          - echo "$DOCKER_REGISTRY_PASSWORD" | docker login --username $DOCKER_REGISTRY_USERNAME --password-stdin $DOCKER_REGISTRY
+          - export DOCKER_BUILDKIT=0
+          - if [ -z "$BITBUCKET_TAG" -a "$BITBUCKET_BRANCH" == "develop" -a -z "$BITBUCKET_PR_DESTINATION_BRANCH"  ]; then export LATEST_TAG=latest; fi
+          - ls -la /usr/local/bin/docker-compose
+          - /usr/local/bin/docker-compose -f bitbucket/docker-compose-build.yml config
+          - /usr/local/bin/docker-compose -f bitbucket/docker-compose-build.yml pull --ignore-pull-failures
+          - /usr/local/bin/docker-compose -f bitbucket/docker-compose-build.yml build
+          - /usr/local/bin/docker-compose -f bitbucket/docker-compose-build.yml push
+    - step: &Deploy
+        runs-on:
+          - self.hosted
+          - linux
+        name: Deploy
+        services:
+          - custom-dind
+        script:
+          - export IMAGE_NAME="backend"
+          - export ENV_FILE=./.env
+          - export IMAGE_TAG=${BITBUCKET_TAG:-${BITBUCKET_COMMIT::7}}
+          - export REPO_NAME=${BITBUCKET_REPO_SLUG}
+          - envsubst < .env.server.template > bitbucket/.env
+          - echo "$DOCKER_REGISTRY_PASSWORD" | docker login --username $DOCKER_REGISTRY_USERNAME --password-stdin $DOCKER_REGISTRY
+          - docker-compose -f bitbucket/docker-compose.yml.template config > docker-compose.yaml
+          - pipe: atlassian/scp-deploy:1.6.0
+            variables:
+              USER: $SERVER_USER
+              SERVER: $SERVER_IP
+              REMOTE_PATH: 'data/docker-compose.yaml'
+              LOCAL_PATH: './docker-compose.yaml'
+              DEBUG: 'true'
+              EXTRA_ARGS: [ '-o', 'StrictHostKeyChecking=no' ]
+          - pipe: atlassian/scp-deploy:1.6.0
+            variables:
+              USER: $SERVER_USER
+              SERVER: $SERVER_IP
+              REMOTE_PATH: 'data/.env'
+              LOCAL_PATH: './bitbucket/.env'
+              DEBUG: 'true'
+              EXTRA_ARGS: [ '-o', 'StrictHostKeyChecking=no' ]
+          - pipe: atlassian/ssh-run:0.8.1
+            variables:
+              SSH_USER: $SERVER_USER
+              SERVER: $SERVER_IP
+              COMMAND: 'cd data && docker-compose -f ./docker-compose.yaml up -d --force-recreate'
+
+pipelines:
+  branches:
+#    main:
+#      - step:
+#          script:
+
+    develop:
+      - step: *Build_and_push
+      - step:
+          deployment: Test
+          trigger: automatic
+          <<: *Deploy
+          name : Deploy to Test
+
+    feature/*:
+      - step: *Build_and_push
+      - step:
+          trigger: manual
+          deployment: Test
+          <<: *Deploy
+          name: Deploy Feature branch to Test
+#
+#      - step:
+#
+#
+#  pull-requests:
+#    '**':
+#      - step:

@@ -1,0 +1,104 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: backend
+    restart: always
+    volumes:
+      - ..:/code
+    networks:
+      - backend_docker_network
+    ports:
+      - "8000:8000"
+    env_file:
+      - ../.env
+    depends_on:
+      - postgres
+      - redis
+      # - localstack
+
+  postgres:
+    image: postgres:latest
+    container_name: postgres
+    restart: always
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend_docker_network
+    ports:
+      - "5432:5432"
+    env_file:
+      - ../.env
+
+  redis:
+    image: redis:latest
+    container_name: redis
+    command: redis-server
+    networks:
+      - backend_docker_network
+    ports:
+      - "6379:6379"
+
+  localstack:
+    image: localstack/localstack
+    container_name: localstack
+    env_file:
+      - ../.env
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "../scripts/entrypoint_localstack.sh:/etc/localstack/init/ready.d/entrypoint_localstack.sh"
+    networks:
+      - backend_docker_network
+    ports:
+      - "4566:4566"
+
+  celery:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: celery
+    command: [ "poetry", "run", "celery", "-A", "server.core.celery.celery_app.celery", "worker", "--loglevel=info", "--concurrency=20" ]
+    restart: always
+    env_file:
+      - ../.env
+    networks:
+      - backend_docker_network
+    depends_on:
+      - backend
+      - redis
+
+  celery-beat:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: celery-beat
+    command: [ "poetry", "run", "celery", "-A", "server.core.celery.celery_app.celery", "beat", "-S", "redbeat.RedBeatScheduler", "--loglevel=info" ]
+    restart: always
+    env_file:
+      - ../.env
+    networks:
+      - backend_docker_network
+    depends_on:
+      - backend
+      - redis
+
+  # mongo:
+  #   image: mongo:latest
+  #   container_name: mongo
+  #   restart: always
+  #   volumes:
+  #     - mongodata:/data/db
+  #   networks:
+  #     - backend_docker_network
+  #   ports:
+  #     - "27017:27017"
+  #   env_file:
+  #     - ../.env
+
+volumes:
+  pgdata:
+  # mongodata:
+
+networks:
+  backend_docker_network:

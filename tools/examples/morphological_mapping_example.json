@@ -1,0 +1,100 @@
+{
+  "H7225": {
+    "from_word": {
+      "text": "בְּרֵאשִׁ֖ית",
+      "strong_id": "H7225",
+      "lex": "R>CJT/",
+      "gloss": "beginning",
+      "pos": "subs",
+      "morphology": {
+        "gender": "f",
+        "number": "sg",
+        "state": "a"
+      },
+      "phonetic": "bərēšîṯ"
+    },
+    "to_word": {
+      "text": "beginning",
+      "strong_id": "H7225"
+    },
+    "translation": "beginning"
+  },
+  "H430": {
+    "from_word": {
+      "text": "אֱלֹהִ֑ים",
+      "strong_id": "H430",
+      "lex": ">LHJM/",
+      "gloss": "god(s)",
+      "pos": "subs",
+      "morphology": {
+        "gender": "m",
+        "number": "pl",
+        "state": "a"
+      }
+    },
+    "to_word": {
+      "text": "God",
+      "strong_id": "H430"
+    },
+    "translation": "god(s)"
+  },
+  "H1254": {
+    "from_word": {
+      "text": "בָּרָ֣א",
+      "strong_id": "H1254",
+      "lex": "BR>[",
+      "gloss": "create",
+      "pos": "verb",
+      "morphology": {
+        "gender": "m",
+        "number": "sg",
+        "person": "p3",
+        "verbal_stem": "qal",
+        "verbal_tense": "perf"
+      }
+    },
+    "to_word": {
+      "text": "created",
+      "strong_id": "H1254"
+    },
+    "translation": "create"
+  },
+  "H8064": {
+    "from_word": {
+      "text": "הַשָּׁמַ֖יִם",
+      "strong_id": "H8064",
+      "lex": "CMJM/",
+      "gloss": "heavens",
+      "pos": "subs",
+      "morphology": {
+        "gender": "m",
+        "number": "pl",
+        "state": "a"
+      }
+    },
+    "to_word": {
+      "text": "heaven",
+      "strong_id": "H8064"
+    },
+    "translation": "heavens"
+  },
+  "H776": {
+    "from_word": {
+      "text": "הָאָֽרֶץ׃",
+      "strong_id": "H776",
+      "lex": ">RY/",
+      "gloss": "earth",
+      "pos": "subs",
+      "morphology": {
+        "gender": "unknown",
+        "number": "sg",
+        "state": "a"
+      }
+    },
+    "to_word": {
+      "text": "earth.",
+      "strong_id": "H776"
+    },
+    "translation": "earth"
+  }
+}

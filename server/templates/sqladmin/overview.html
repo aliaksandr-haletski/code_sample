@@ -1,0 +1,381 @@
+{% extends "sqladmin/layout.html" %}
+{% block page_body_container_class %}container-xl{% endblock %}
+{% block content %}
+<style>
+/* Active menu item highlighting */
+.nav-link.active {
+  background-color: rgba(13, 110, 253, 0.1) !important;
+  border-left: 3px solid #0d6efd !important;
+  color: #0d6efd !important;
+  font-weight: 600 !important;
+}
+
+.nav-link.active .nav-link-icon {
+  color: #0d6efd !important;
+}
+
+.nav-link.active .nav-link-title {
+  color: #0d6efd !important;
+}
+
+/* Classic Tabler card styles */
+.card {
+  border: 1px solid rgba(0,0,0,0.125);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  background: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.card-sm {
+  border-radius: 6px;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transform: translateY(-1px);
+}
+
+/* Tabler avatar styles */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  user-select: none;
+  background-color: #6c757d;
+  color: #fff;
+}
+
+.avatar i {
+  font-size: 1rem;
+}
+
+/* Tabler color classes */
+.bg-primary { background-color: #206bc4 !important; }
+.bg-green { background-color: #2fb344 !important; }
+.bg-blue { background-color: #4299e1 !important; }
+.bg-yellow { background-color: #fab005 !important; }
+.bg-purple { background-color: #ae3ec9 !important; }
+.bg-teal { background-color: #20c997 !important; }
+.bg-red { background-color: #dc3545 !important; }
+.bg-secondary { background-color: #6c757d !important; }
+
+.btn-green { background-color: #2fb344; border-color: #2fb344; color: white; }
+.btn-blue { background-color: #4299e1; border-color: #4299e1; color: white; }
+.btn-yellow { background-color: #fab005; border-color: #fab005; color: white; }
+.btn-purple { background-color: #ae3ec9; border-color: #ae3ec9; color: white; }
+.btn-teal { background-color: #20c997; border-color: #20c997; color: white; }
+
+.badge.bg-green { background-color: #2fb344 !important; }
+.badge.bg-blue { background-color: #4299e1 !important; }
+
+/* Link styles for widget titles */
+.font-weight-medium a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.font-weight-medium a:hover {
+  color: #206bc4;
+  text-decoration: none;
+}
+
+/* Additional custom styles */
+.text-purple { color: #6f42c1 !important; }
+.text-teal { color: #20c997 !important; }
+
+.bg-success-subtle { background-color: rgba(25, 135, 84, 0.1) !important; }
+.bg-warning-subtle { background-color: rgba(255, 193, 7, 0.1) !important; }
+.bg-info-subtle { background-color: rgba(13, 202, 240, 0.1) !important; }
+.bg-primary-subtle { background-color: rgba(13, 110, 253, 0.1) !important; }
+.bg-secondary-subtle { background-color: rgba(108, 117, 125, 0.1) !important; }
+</style>
+
+<div class="container mt-2">
+  <!-- Header Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="mb-1">System Overview</h2>
+          <p class="text-muted mb-0">Key metrics and system status</p>
+        </div>
+        <div class="text-end">
+          <small class="text-muted">Last updated: <span id="lastUpdated"></span></small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-primary text-white avatar">
+                <i class="fa-solid fa-users"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium"><a href="{{ request.url_for('admin:list', identity='user') }}" class="text-reset text-decoration-none">Total Users</a></div>
+              <div class="text-secondary">{{ users_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-red text-white avatar">
+                <i class="fa-solid fa-user-graduate"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium"><a href="{{ request.url_for('admin:list', identity='mentor-request') }}" class="text-reset text-decoration-none">Mentor Requests</a></div>
+              <div class="text-secondary">{{ mentor_requests_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-green text-white avatar">
+                <i class="fa-solid fa-chalkboard-teacher"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium"><a href="{{ request.url_for('admin:list', identity='mentoring-request') }}" class="text-reset text-decoration-none">Active Mentors</a></div>
+              <div class="text-secondary">{{ unique_mentors_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-yellow text-white avatar">
+                <i class="fa-solid fa-user-graduate"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium"><a href="{{ request.url_for('admin:list', identity='mentor-request') }}" class="text-reset text-decoration-none">Active Students</a></div>
+              <div class="text-secondary">{{ unique_students_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Content Metrics Row -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-blue text-white avatar">
+                <i class="fa-solid fa-language"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium"><a href="{{ request.url_for('admin:list', identity='translation') }}" class="text-reset text-decoration-none">Translations</a></div>
+              <div class="text-secondary">{{ translations_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-green text-white avatar">
+                <i class="fa-solid fa-book"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium"><a href="{{ request.url_for('admin:list', identity='book') }}" class="text-reset text-decoration-none">Books</a></div>
+              <div class="text-secondary">{{ books_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-blue text-white avatar">
+                <i class="fa-solid fa-list-ol"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium"><a href="{{ request.url_for('admin:list', identity='chapter') }}" class="text-reset text-decoration-none">Chapters</a></div>
+              <div class="text-secondary">{{ chapters_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-yellow text-white avatar">
+                <i class="fa-solid fa-paragraph"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium"><a href="{{ request.url_for('admin:list', identity='verse') }}" class="text-reset text-decoration-none">Verses</a></div>
+              <div class="text-secondary">{{ verses_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Activity Metrics Row -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-purple text-white avatar">
+                <i class="fa-solid fa-question-circle"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium"><a href="{{ request.url_for('admin:list', identity='question') }}" class="text-reset text-decoration-none">Questions</a></div>
+              <div class="text-secondary">{{ questions_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-teal text-white avatar">
+                <i class="fa-solid fa-comment"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium"><a href="{{ request.url_for('admin:list', identity='message') }}" class="text-reset text-decoration-none">Messages</a></div>
+              <div class="text-secondary">{{ messages_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-secondary text-white avatar">
+                <i class="fa-solid fa-tasks"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium"><a href="{{ request.url_for('admin:list', identity='background-task') }}" class="text-reset text-decoration-none">Background Tasks</a></div>
+              <div class="text-success">Active</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-primary text-white avatar">
+                <i class="fa-solid fa-chart-line"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">System Health</div>
+              <div class="text-success">Good</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Update last updated time
+function updateLastUpdated() {
+  const now = new Date();
+  const timeString = now.toLocaleString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  document.getElementById('lastUpdated').textContent = timeString;
+}
+
+// Initialize time
+updateLastUpdated();
+
+// Highlight active menu item
+function highlightActiveMenuItem() {
+  const currentPath = window.location.pathname;
+  
+  // Remove active class from all nav links
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page
+  document.querySelectorAll('.nav-link').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && currentPath.includes(href.replace('/admin', ''))) {
+      link.classList.add('active');
+    }
+  });
+  
+  // Special handling for dashboard subpages
+  if (currentPath.includes('/dashboard/overview')) {
+    const overviewLink = document.querySelector('a[href*="overview"]');
+    if (overviewLink) {
+      overviewLink.classList.add('active');
+    }
+  }
+}
+
+// Initialize active menu highlighting
+highlightActiveMenuItem();
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "name": "KJV with Strongs",
+    "shortname": "KJV Strongs",
+    "module": "kjv_strongs",
+    "year": "1611 / 1769",
+    "publisher": null,
+    "owner": null,
+    "description": "The Authorized King James Version, w/Strong's + TVM<br><br>1769 Edition with Strong's Numbers including Tense, Voice and Mood, v1.1",
+    "lang": "English",
+    "lang_short": "en",
+    "copyright": 0,
+    "copyright_statement": "This Bible is in the Public Domain in most parts of the world. However, in the United Kingdom, it is under perpetual Crown copyright.",
+    "url": null,
+    "citation_limit": 0,
+    "restrict": 0,
+    "italics": 1,
+    "strongs": 1,
+    "red_letter": 0,
+    "paragraph": 0,
+    "official": 1,
+    "research": 0,
+    "module_version": "5.6.21"
+  },
+  "verses": [
+    {
+      "book_name": "Genesis",
+      "book": 1,
+      "chapter": 1,
+      "verse": 1,
+      "text": "In the beginning{H7225} God{H430} created{H1254}{(H8804)}{H853} the heaven{H8064} and{H853} the earth{H776}."
+    },
+    {
+      "book_name": "Genesis",
+      "book": 1,
+      "chapter": 1,
+      "verse": 2,
+      "text": "And the earth{H776} was{H1961}{(H8804)} without form{H8414}, and void{H922}; and darkness{H2822} was upon the face{H6440} of the deep{H8415}. And the Spirit{H7307} of God{H430} moved{H7363}{(H8764)} upon{H5921} the face{H6440} of the waters{H4325}."
+    },
+    {
+      "book_name": "Genesis",
+      "book": 1,
+      "chapter": 1,
+      "verse": 3,
+      "text": "And God{H430} said{H559}{(H8799)}, Let there be{H1961}{(H8799)} light{H216}: and there was light{H216}."
+    }
+  ]
+}

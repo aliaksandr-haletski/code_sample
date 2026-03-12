@@ -1,0 +1,389 @@
+{% extends "sqladmin/layout.html" %}
+{% block page_body_container_class %}container-xl{% endblock %}
+{% block content %}
+<style>
+/* Active menu item highlighting */
+.nav-link.active {
+  background-color: rgba(13, 110, 253, 0.1) !important;
+  border-left: 3px solid #0d6efd !important;
+  color: #0d6efd !important;
+  font-weight: 600 !important;
+}
+
+.nav-link.active .nav-link-icon {
+  color: #0d6efd !important;
+}
+
+.nav-link.active .nav-link-title {
+  color: #0d6efd !important;
+}
+
+/* Classic Tabler card styles */
+.card {
+  border: 1px solid rgba(0,0,0,0.125);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  background: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.card-sm {
+  border-radius: 6px;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transform: translateY(-1px);
+}
+
+/* Tabler avatar styles */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  user-select: none;
+  background-color: #6c757d;
+  color: #fff;
+}
+
+.avatar i {
+  font-size: 1rem;
+}
+
+/* Tabler color classes */
+.bg-primary { background-color: #206bc4 !important; }
+.bg-green { background-color: #2fb344 !important; }
+.bg-blue { background-color: #4299e1 !important; }
+.bg-yellow { background-color: #fab005 !important; }
+.bg-purple { background-color: #ae3ec9 !important; }
+.bg-teal { background-color: #20c997 !important; }
+.bg-red { background-color: #dc3545 !important; }
+.bg-secondary { background-color: #6c757d !important; }
+
+/* Navigation cards */
+.nav-card {
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0,0,0,0.125);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  background: #ffffff;
+}
+.nav-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  text-decoration: none;
+  color: inherit;
+}
+
+.nav-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+
+.nav-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.nav-description {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  margin-bottom: 1rem;
+}
+
+.nav-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-stat {
+  text-align: center;
+}
+
+.nav-stat-value {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.nav-stat-label {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Link styles for widget titles */
+.font-weight-medium a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.font-weight-medium a:hover {
+  color: #206bc4;
+  text-decoration: none;
+}
+</style>
+
+<div class="container mt-2">
+  <!-- Header Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="mb-1">Dashboard Overview</h2>
+          <p class="text-muted mb-0">Navigate to different analytics sections</p>
+        </div>
+        <div class="text-end">
+          <small class="text-muted">Last updated: <span id="lastUpdated"></span></small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Stats Row -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-primary text-white avatar">
+                <i class="fa-solid fa-users"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">Total Users</div>
+              <div class="text-secondary">{{ users_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-green text-white avatar">
+                <i class="fa-solid fa-book"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">Total Books</div>
+              <div class="text-secondary">{{ books_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-red text-white avatar">
+                <i class="fa-solid fa-user-graduate"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">Mentor Requests</div>
+              <div class="text-secondary">{{ mentor_requests_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card card-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <span class="bg-yellow text-white avatar">
+                <i class="fa-solid fa-chalkboard-teacher"></i>
+              </span>
+            </div>
+            <div class="col">
+              <div class="font-weight-medium">Active Relationships</div>
+              <div class="text-secondary">{{ active_relationships_count }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Cards Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex align-items-center mb-3">
+        <h4 class="mb-0 me-3"><i class="fa-solid fa-chart-bar me-2 text-primary"></i>Analytics Sections</h4>
+        <div class="flex-grow-1">
+          <hr class="my-0">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Cards -->
+  <div class="row">
+    <div class="col-md-6 col-lg-3 mb-4">
+      <a href="/admin/dashboard/overview" class="nav-card card h-100">
+        <div class="card-body text-center p-4">
+          <div class="nav-icon mx-auto bg-primary text-white">
+            <i class="fa-solid fa-tachometer-alt"></i>
+          </div>
+          <div class="nav-title text-primary">Overview</div>
+          <div class="nav-description">Key metrics and system overview</div>
+          <div class="nav-stats">
+            <div class="nav-stat">
+              <div class="nav-stat-value text-primary">{{ users_count }}</div>
+              <div class="nav-stat-label">Users</div>
+            </div>
+            <div class="nav-stat">
+              <div class="nav-stat-value text-success">{{ books_count }}</div>
+              <div class="nav-stat-label">Books</div>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+    
+    <div class="col-md-6 col-lg-3 mb-4">
+      <a href="/admin/dashboard/user-analytics" class="nav-card card h-100">
+        <div class="card-body text-center p-4">
+          <div class="nav-icon mx-auto bg-green text-white">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div class="nav-title text-success">User Analytics</div>
+          <div class="nav-description">User registrations, activity, and retention</div>
+          <div class="nav-stats">
+            <div class="nav-stat">
+              <div class="nav-stat-value text-success">{{ users_count }}</div>
+              <div class="nav-stat-label">Total Users</div>
+            </div>
+            <div class="nav-stat">
+              <div class="nav-stat-value text-info">{{ active_relationships_count }}</div>
+              <div class="nav-stat-label">Relationships</div>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+    
+    <div class="col-md-6 col-lg-3 mb-4">
+      <a href="/admin/dashboard/content-analytics" class="nav-card card h-100">
+        <div class="card-body text-center p-4">
+          <div class="nav-icon mx-auto bg-blue text-white">
+            <i class="fa-solid fa-book"></i>
+          </div>
+          <div class="nav-title text-info">Content Analytics</div>
+          <div class="nav-description">Books, chapters, verses, and content statistics</div>
+          <div class="nav-stats">
+            <div class="nav-stat">
+              <div class="nav-stat-value text-info">{{ books_count }}</div>
+              <div class="nav-stat-label">Books</div>
+            </div>
+            <div class="nav-stat">
+              <div class="nav-stat-value text-primary">Content</div>
+              <div class="nav-stat-label">Library</div>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+    
+    <div class="col-md-6 col-lg-3 mb-4">
+      <a href="/admin/dashboard/system-health" class="nav-card card h-100">
+        <div class="card-body text-center p-4">
+          <div class="nav-icon mx-auto bg-purple text-white">
+            <i class="fa-solid fa-heartbeat"></i>
+          </div>
+          <div class="nav-title text-purple">System Health</div>
+          <div class="nav-description">System monitoring and background tasks</div>
+          <div class="nav-stats">
+            <div class="nav-stat">
+              <div class="nav-stat-value text-success">Good</div>
+              <div class="nav-stat-label">Status</div>
+            </div>
+            <div class="nav-stat">
+              <div class="nav-stat-value text-info">Active</div>
+              <div class="nav-stat-label">Tasks</div>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+// Update last updated time
+function updateLastUpdated() {
+  const now = new Date();
+  const timeString = now.toLocaleString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  document.getElementById('lastUpdated').textContent = timeString;
+}
+
+// Initialize time
+updateLastUpdated();
+
+// Highlight active menu item
+function highlightActiveMenuItem() {
+  const currentPath = window.location.pathname;
+  
+  // Remove active class from all nav links
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.classList.remove('active');
+  });
+  
+  // Add active class to current page
+  document.querySelectorAll('.nav-link').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && currentPath.includes(href.replace('/admin', ''))) {
+      link.classList.add('active');
+    }
+  });
+  
+  // Special handling for main dashboard
+  if (currentPath.includes('/dashboard') && !currentPath.includes('/dashboard/')) {
+    const dashboardLink = document.querySelector('a[href*="/dashboard"]');
+    if (dashboardLink) {
+      dashboardLink.classList.add('active');
+    }
+  }
+}
+
+// Initialize active menu highlighting
+highlightActiveMenuItem();
+</script>
+{% endblock %}
